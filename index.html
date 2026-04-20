@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HavenStay Premium</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+.hero{
+background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.6)),
+url('https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=1600') center/cover;
+}
+.day{
+width:38px;height:38px;border-radius:50%;
+display:flex;align-items:center;justify-content:center;
+cursor:pointer;font-size:12px;
+}
+.checkin{background:#22c55e;color:white;}
+.checkout{background:#3b82f6;color:white;}
+.range{background:#fde68a;}
+.gallery{display:flex;overflow-x:auto;}
+.gallery img{min-width:100%;height:180px;object-fit:cover;}
+</style>
+</head>
+
+<body class="bg-gradient-to-br from-purple-100 via-pink-100 to-yellow-100">
+
+<!-- AUTH -->
+<div id="auth" class="fixed inset-0 bg-gradient-to-br from-purple-700/80 to-pink-600/80 flex items-center justify-center z-50">
+<div class="bg-white p-6 rounded-2xl w-[95%] max-w-md shadow-xl">
+<h1 class="text-3xl font-bold text-purple-600 text-center">HavenStay</h1>
+
+<input id="email" placeholder="Email" class="w-full border p-2 mb-2 rounded">
+<input id="pass" type="password" placeholder="Password" class="w-full border p-2 mb-3 rounded">
+
+<button onclick="login()" class="w-full bg-gradient-to-r from-purple-600 to-pink-500 text-white py-2 rounded">
+Login / Signup
+</button>
+
+<p class="text-green-600 text-center mt-3 font-bold">
+🎁 First booking 100% refundable • Only 50% deposit required
+</p>
+</div>
+</div>
+
+<!-- NAV -->
+<nav class="bg-white p-3 flex gap-2 shadow sticky top-0 z-40">
+<h1 class="text-purple-600 font-bold">HavenStay</h1>
+<input id="search" placeholder="Search any city..." class="border px-3 py-1 rounded-full w-full">
+<button onclick="runSearch()" class="bg-purple-600 text-white px-3 rounded-full">🔍</button>
+<button onclick="logout()" class="bg-red-500 text-white px-2 rounded">Logout</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero h-[50vh] flex items-center justify-center text-white text-center">
+<div>
+<h1 class="text-4xl font-bold">Luxury Stays Worldwide</h1>
+<p>Book with Crypto • Pay Only 50% to Reserve</p>
+</div>
+</section>
+
+<!-- INFO -->
+<div class="grid md:grid-cols-3 gap-4 p-4 max-w-6xl mx-auto text-sm">
+<div class="bg-purple-200 p-4 rounded">💎 Premium verified homes</div>
+<div class="bg-green-200 p-4 rounded">💰 Only 50% deposit required</div>
+<div class="bg-yellow-200 p-4 rounded">🎁 First booking refundable</div>
+</div>
+
+<!-- HOW -->
+<div class="bg-white p-4 m-4 rounded shadow text-sm max-w-6xl mx-auto">
+<b class="text-purple-600">🧭 How Booking Works</b><br><br>
+1. Search destination<br>
+2. Pick listing<br>
+3. Select dates<br>
+4. Pay <b class="text-green-600">50% deposit</b><br>
+5. Enter TXID after payment<br>
+6. Booking confirmed instantly
+</div>
+
+<!-- LIST -->
+<div id="list" class="flex gap-4 overflow-x-auto p-4"></div>
+
+<!-- MODAL -->
+<div id="modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+<div class="bg-white p-4 rounded-xl w-[95%] max-w-md max-h-[90vh] overflow-y-auto">
+
+<h2 id="title" class="font-bold text-purple-600"></h2>
+<div id="slider" class="gallery"></div>
+
+<div class="text-xs mt-2 bg-blue-100 p-2 rounded">
+🟢 Check-in | 🔵 Check-out | 🟡 Stay range
+</div>
+
+<div id="calendar" class="grid grid-cols-7 gap-1 mt-3"></div>
+<div id="summary" class="hidden bg-yellow-100 p-2 mt-2 rounded"></div>
+
+<div class="text-xs mt-2 bg-purple-100 p-2 rounded">
+<b>💰 Payment Guide</b><br>
+✔ Pay only <b class="text-green-600">50% deposit</b><br>
+Copy wallet → Send → Click Reserve → Paste TXID<br>
+<span class="text-green-600">✔ First booking refundable</span>
+</div>
+
+<div id="walletBox" class="bg-gray-100 p-2 mt-2 text-xs rounded"></div>
+
+<button onclick="copyWallet()" class="w-full bg-gray-200 mt-2 py-2 rounded">
+Copy Wallet
+</button>
+
+<button onclick="reserve()" class="w-full bg-black text-white mt-2 py-2 rounded">
+Reserve
+</button>
+
+</div>
+</div>
+
+<script>
+
+// AUTH
+function login(){
+if(!email.value||!pass.value) return Swal.fire("Enter login");
+localStorage.setItem("user",email.value);
+auth.style.display="none";
+}
+function logout(){localStorage.clear();location.reload();}
+if(localStorage.getItem("user")) auth.style.display="none";
+
+// DATA
+const pools={
+villa:["https://images.unsplash.com/photo-1613977257363-707ba9348227?w=1200"],
+beach:["https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=1200"],
+penthouse:["https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=1200"],
+apartment:["https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=1200"],
+loft:["https://images.unsplash.com/photo-1507089947368-19c1da9775ae?w=1200"]
+};
+
+const types=[
+{t:"Villa",b:600,p:"villa"},
+{t:"Beach House",b:650,p:"beach"},
+{t:"Penthouse",b:700,p:"penthouse"},
+{t:"Apartment",b:400,p:"apartment"},
+{t:"Loft",b:350,p:"loft"}
+];
+
+function gen(city){
+return Array.from({length:12}).map(()=>{
+let x=types[Math.floor(Math.random()*types.length)];
+let week=x.b+Math.floor(Math.random()*100);
+let month=(week*4)+Math.floor(Math.random()*300);
+return{
+title:`${x.t} in ${city}`,
+week,month,
+rating:(4+Math.random()).toFixed(1),
+gallery:pools[x.p]
+};
+});
+}
+
+let data=gen("Dubai");
+
+// RENDER
+function render(){
+list.innerHTML=data.map((p,i)=>`
+<div onclick="openModal(${i})" class="min-w-[260px] bg-white p-3 rounded shadow">
+<img src="${p.gallery[0]}" class="h-40 w-full rounded">
+<h3>${p.title}</h3>
+<p>$${p.week}/week • $${p.month}/month</p>
+<span>⭐${p.rating}</span>
+</div>
+`).join("");
+}
+render();
+
+function runSearch(){
+data=gen(search.value||"Paris");
+render();
+}
+
+// MODAL
+let selected,checkIn,checkOut,depositUSD=0;
+
+function openModal(i){
+selected=data[i];
+modal.classList.remove("hidden");
+title.innerText=selected.title;
+slider.innerHTML=selected.gallery.map(i=>`<img src="${i}">`).join("");
+checkIn=null;checkOut=null;
+drawCal();updateWallet();
+}
+
+// CALENDAR
+function drawCal(){
+let html="";
+for(let d=1;d<=30;d++){
+let c="day border";
+if(d===checkIn)c+=" checkin";
+if(d===checkOut)c+=" checkout";
+if(checkIn&&checkOut&&d>checkIn&&d<checkOut)c+=" range";
+html+=`<div class="${c}" onclick="pick(${d})">${d}</div>`;
+}
+calendar.innerHTML=html;
+}
+
+function pick(d){
+if(!checkIn){checkIn=d;drawCal();return;}
+if(!checkOut&&d>checkIn){checkOut=d;drawCal();calc();return;}
+checkIn=d;checkOut=null;drawCal();
+}
+
+function calc(){
+let nights=checkOut-checkIn;
+let total=nights*(selected.week/7);
+depositUSD=total/2;
+
+summary.innerHTML=`
+Total: $${total.toFixed(2)}<br>
+Deposit (50%): <b class="text-green-600">$${depositUSD.toFixed(2)}</b>
+`;
+summary.classList.remove("hidden");
+
+updateWallet();
+}
+
+// WALLETS
+const wallets={
+BTC:"1LMQfQKDhMhfmpq1RMUPHg6qEA7RXTrJLM",
+ETH:"0x007689f02695b2ee29b2b5c84f0206850a44436d",
+BNB:"0x007689f02695b2ee29b2b5c84f0206850a44436d",
+USDT:"TZFRVqrkzs1nhhG1HnWoM37Z45GWU4szAS",
+LTC:"LcHKxExampleLitecoinAddress123456"
+};
+
+let selectedAsset="BTC";
+
+function updateWallet(){
+walletBox.innerHTML=Object.entries(wallets).map(([k,v])=>`
+<div onclick="selectedAsset='${k}';updateWallet()"
+class="p-1 ${selectedAsset===k?'bg-green-200':''}">
+${k}: ${v}
+</div>
+`).join("");
+
+if(depositUSD){
+let price={BTC:65000,ETH:3000,BNB:600,USDT:1,LTC:80};
+walletBox.innerHTML+=`<br><b>Send:</b> ${(depositUSD/price[selectedAsset]).toFixed(6)} ${selectedAsset}`;
+}
+}
+
+function copyWallet(){
+navigator.clipboard.writeText(wallets[selectedAsset]);
+Swal.fire("Copied "+selectedAsset);
+}
+
+async function reserve(){
+const {value:hash}=await Swal.fire({title:"Enter TXID after payment to confirm your reservation. Its 100% refundable",input:"text"});
+if(hash) Swal.fire("Booking Confirmed 🎉");
+}
+
+</script>
+
+</body>
+</html>
